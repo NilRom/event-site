@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff1fc">
+  <meta name="robots" content="noindex">
+  <title>Rutten · Den stora julpinten</title>
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..900&family=Cormorant+Garamond:ital,wght@1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    :root { --pink: #ee93c4; --pink-deep: #e27fb5; --blue: #4ea8de; --baby: #a9dcf7; --ink: #34405e; --line: #34405e30; }
+    * { box-sizing: border-box; }
+    html { background: #dff1fc; }
+    body { margin: 0; color: var(--ink); font-family: "Archivo", system-ui, sans-serif;
+      background: linear-gradient(180deg, #dff1fc 0%, #e2f3fd 50%, #c9e8fb 100%); min-height: 100vh; }
+    main { width: min(720px, calc(100% - 1.5rem)); margin: 1rem auto 2.5rem; padding: 1.5rem 1.25rem 2rem;
+      background: #ffffff30; border: 1px solid #34405e33;
+      box-shadow: inset 0 0 0 5px #ffffff2e, inset 0 0 0 6px #4ea8de33, 0 18px 40px -24px #4ea8de66; }
+    .back { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .25em; color: var(--blue); text-decoration: none; }
+    h1 { margin: .6rem 0 0; text-align: center; font-family: "Pinyon Script", "Snell Roundhand", cursive; font-weight: 400;
+      font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.05; padding: 0 .15em .1em;
+      background: linear-gradient(100deg, #d672d3 0%, #f4b6e4 22%, #ffffff 30%, #8fd0f5 42%, #e563b6 60%, #ffffff 68%, #d672d3 80%, #8fd0f5 100%);
+      background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(1px 1px 0 #b46fcf) drop-shadow(0 4px 14px #e38ce066); animation: sheen 7s linear infinite; }
+    @keyframes sheen { to { background-position: 300% 0; } }
+    .sub { text-align: center; font-weight: 700; letter-spacing: .3em; font-size: .78rem; color: var(--blue); margin: .4rem 0 1.25rem; }
+
+    #map { height: min(62vh, 520px); border: 1.5px solid #f4b6e4; outline: 1.5px solid var(--baby); outline-offset: 4px; margin: 0 4px; }
+    .leaflet-tile-pane { filter: saturate(.45) brightness(1.07) hue-rotate(-8deg) contrast(.92); }
+    .leaflet-container { font-family: "Archivo", system-ui, sans-serif; background: #e9f5fc; }
+    .pin { width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: #6a1f4e; border: 2.5px solid #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; box-shadow: 0 3px 8px -2px #34405e66;
+      transition: transform .15s; }
+    .pin.on { transform: scale(1.25); background: var(--pink-deep); }
+    .leaflet-tooltip.tip { background: #fffffff2; border: 1.5px solid #f4b6e4; border-radius: 10px; color: var(--ink);
+      padding: .55rem .75rem; box-shadow: 0 10px 24px -12px #34405e66; }
+    .leaflet-tooltip.tip::before { border-top-color: #f4b6e4; }
+    .tip b { display: block; font-size: 1rem; }
+    .tip .t { color: var(--pink-deep); font-weight: 800; letter-spacing: .05em; }
+    .tip .a { color: #34405ebb; font-size: .82rem; }
+    .tip .n { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1rem; color: var(--blue); }
+
+    ol { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .35rem; }
+    li button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid;
+      grid-template-columns: 2rem 3.4rem 1fr; align-items: center; gap: .6rem; padding: .55rem .5rem; border-bottom: 1px solid var(--line); }
+    li button:hover, li button.on { background: #ffffff70; }
+    li .num { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--pink); color: #6a1f4e; display: grid; place-items: center;
+      font-weight: 800; font-size: .8rem; }
+    li .time { font-weight: 800; color: var(--pink-deep); font-size: .95rem; }
+    li .name { font-weight: 700; }
+    li .addr { display: block; font-size: .8rem; color: #34405eaa; font-weight: 400; }
+    li .note { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; color: var(--blue); font-size: .98rem; }
+    .foot { margin: 1.25rem 0 0; text-align: center; font-size: .78rem; color: #34405e99; }
+    @media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← TILLBAKA</a>
+    <h1>Rutten</h1>
+    <p class="sub">12 PUBAR · 26 DECEMBER</p>
+    <div id="map" role="region" aria-label="Karta över rutten"></div>
+    <ol id="list"></ol>
+    <p class="foot">Tiderna är ungefärliga: 45 min per pub, 90 min middag på One Tap.</p>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const stops = [
+      { t: '16.00', n: 'Harvest Home', a: 'Bondegatan 50', ll: [59.31338, 18.08390], note: 'Start' },
+      { t: '16.45', n: 'Soldaten Švejk', a: 'Östgötagatan 35', ll: [59.31442, 18.07673] },
+      { t: '17.30', n: 'Humlehof', a: 'Folkungagatan 128', ll: [59.31544, 18.08720] },
+      { t: '18.15', n: 'The Big Ben', a: 'Folkungagatan 97', ll: [59.31562, 18.08350] },
+      { t: '19.00', n: 'One Tap', a: 'Katarinavägen 19', ll: [59.31891, 18.07698], note: 'Pizza, bord för 12 kl 19' },
+      { t: '20.30', n: 'Oliver Twist', a: 'Repslagargatan 6', ll: [59.31834, 18.06980] },
+      { t: '21.15', n: 'Balthazar', a: 'Högbergsgatan 33', ll: [59.31657, 18.07277] },
+      { t: '22.00', n: 'Den Gröne Jägaren', a: 'Götgatan', ll: [59.31346, 18.07348] },
+      { t: '22.45', n: 'Broder Tuck', a: 'Götgatan 85', ll: [59.30982, 18.07584] },
+      { t: '23.30', n: 'Blecktornskällaren', a: 'Ringvägen 147', ll: [59.30906, 18.08250] },
+      { t: '00.15', n: 'Under bron', a: 'Hammarby slussväg 2', ll: [59.30416, 18.07790], off: [-16, 0] },
+      { t: '01.00', n: 'Trädgården', a: 'Hammarby slussväg 2', ll: [59.30449, 18.07870], note: 'Båda barerna', off: [16, 0] },
+    ];
+
+    const map = L.map('map', { scrollWheelZoom: false, zoomControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    L.polyline(stops.map(s => s.ll), { color: '#4ea8de', weight: 3, opacity: .8, dashArray: '2 8', lineCap: 'round' }).addTo(map);
+
+    const list = document.getElementById('list');
+    const markers = stops.map((s, i) => {
+      const icon = L.divIcon({ className: '', html: `<div class="pin">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15 - (s.off?.[0] || 0), 15 - (s.off?.[1] || 0)] });
+      const m = L.marker(s.ll, { icon, title: s.n, zIndexOffset: 100 - i }).addTo(map);
+      m.bindTooltip(
+        `<span class="t">${i + 1} · KL ${s.t}</span><b>${s.n}</b><span class="a">${s.a}</span>` +
+        (s.note ? `<br><span class="n">${s.note}</span>` : ''),
+        { className: 'tip', direction: 'top', offset: [0, -16] });
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button"><span class="num">${i + 1}</span><span class="time">${s.t}</span>` +
+        `<span class="name">${s.n}<span class="addr">${s.a}</span>${s.note ? `<span class="note">${s.note}</span>` : ''}</span></button>`;
+      const btn = li.querySelector('button');
+      const on = v => { m.getElement()?.querySelector('.pin')?.classList.toggle('on', v); btn.classList.toggle('on', v); };
+      m.on('mouseover', () => on(true)); m.on('mouseout', () => on(false));
+      m.on('click', () => { markers.forEach(x => x.closeTooltip()); m.openTooltip(); });
+      btn.addEventListener('click', () => {
+        markers.forEach(x => x.closeTooltip());
+        map.flyTo(s.ll, 16, { duration: .6 });
+        setTimeout(() => m.openTooltip(), 650);
+        document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      btn.addEventListener('mouseenter', () => { on(true); m.openTooltip(); });
+      btn.addEventListener('mouseleave', () => { on(false); m.closeTooltip(); });
+      list.appendChild(li);
+      return m;
+    });
+    map.fitBounds(L.latLngBounds(stops.map(s => s.ll)), { paddingTopLeft: [28, 105], paddingBottomRight: [28, 28] });
+  </script>
+</body>
+</html>
